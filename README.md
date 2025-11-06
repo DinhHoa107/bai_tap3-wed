@@ -27,18 +27,40 @@ bat cac contaiter trong wsl
 
 <img width="1445" height="390" alt="image" src="https://github.com/user-attachments/assets/bd579087-fd35-439b-80a6-dc36ac65e22d" />
 
-tao thu muc giao dien 
-<img width="1537" height="102" alt="image" src="https://github.com/user-attachments/assets/f0abcadf-6c9a-40df-a59d-75eb2a05cb93" />
+CAU truc php 
+<img width="1404" height="368" alt="image" src="https://github.com/user-attachments/assets/872b819c-c2ca-49fb-a906-5b91432fa14a" />
 
-tao js
-<img width="1451" height="602" alt="image" src="https://github.com/user-attachments/assets/85754dda-bc85-4152-b22f-e31ba0f80f0f" />
+<img width="1246" height="223" alt="image" src="https://github.com/user-attachments/assets/b2894ccc-7f2f-459a-8b2c-3d56de0e0fa8" />
 
-cau hinh php 
-<img width="885" height="453" alt="image" src="https://github.com/user-attachments/assets/8da02387-d9d4-482e-b4fe-8f9de6b3f689" />
-
-<img width="1895" height="837" alt="image" src="https://github.com/user-attachments/assets/8ac681b3-cffc-4725-b26a-67124b53dad4" />
 
 cau hinh node red
-<img width="1209" height="599" alt="image" src="https://github.com/user-attachments/assets/816e8465-0436-4a9e-ae2c-6bb8af32fd2b" />
+
+<img width="1233" height="653" alt="image" src="https://github.com/user-attachments/assets/defe4e11-a4db-44c7-abaf-87d05f0d5140" />
+
+kết quả dữ liệu trả về 
+
+<img width="722" height="884" alt="image" src="https://github.com/user-attachments/assets/80bb142a-6b0d-401f-85ab-b5fdff82c294" />
+
+cấu hình php 
+
+<img width="297" height="362" alt="image" src="https://github.com/user-attachments/assets/416c9dde-da75-43b0-a174-23e152b37f23" />
+
+gồm sensor_data và người dùng 
+
+
+# 5 cấu hình nginx làm web sever
+
+
+<img width="1367" height="437" alt="image" src="https://github.com/user-attachments/assets/f769b0f0-ff51-48b1-8c1e-4590ffdb76cf" />
+
+file host 
+<img width="1417" height="659" alt="image" src="https://github.com/user-attachments/assets/16b383ad-d73e-4e10-8cc7-5f467a7e31ae" />
+
+
+kết quả truy vấn data html gọi backend
+
+<img width="1838" height="919" alt="image" src="https://github.com/user-attachments/assets/5e859581-b164-4247-b133-7d22cb39c091" />
+
+<img width="1778" height="646" alt="image" src="https://github.com/user-attachments/assets/65bdca0a-616f-483d-bb32-a5a7379f9100" />
 
 
