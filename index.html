@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>IoT Dashboard - Phòng Học</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        
+        body { 
+            background: linear-gradient(135deg, #0f4c75 0%, #3282b8 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Login Form Styles */
+        .login-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px 35px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+            width: 100%;
+            max-width: 420px;
+            color: #333;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .login-header h2 {
+            color: #0f4c75;
+            font-size: 28px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .login-header p {
+            color: #666;
+            font-size: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #0f4c75;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #0f4c75;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(15, 76, 117, 0.1);
+        }
+
+        .input-icon {
+            position: absolute;
+            right: 20px;
+            top: 42px;
+            color: #666;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #0f4c75 0%, #3282b8 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            box-shadow: 0 4px 15px rgba(15, 76, 117, 0.3);
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(15, 76, 117, 0.4);
+        }
+
+        .demo-accounts {
+            margin-top: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+            font-size: 14px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .demo-accounts h4 {
+            margin-bottom: 15px;
+            color: #0f4c75;
+            text-align: center;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .demo-account {
+            padding: 8px 0;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .demo-account:last-child {
+            border-bottom: none;
+        }
+
+        .account-role {
+            font-weight: 600;
+            color: #0f4c75;
+        }
+
+        .account-info {
+            color: #666;
+        }
+
+        /* Dashboard Styles */
+        .dashboard {
+            display: none;
+            width: 100%;
+            padding: 20px;
+        }
+
+        .container { 
+            max-width: 1400px; 
+            margin: 0 auto; 
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            background: rgba(255,255,255,0.15);
+            padding: 20px 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            backdrop-filter: blur(10px);
+        }
+
+        .school-info {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .school-name {
+            font-size: 1.1rem;
+            color: #a8d8ff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(76, 209, 55, 0.2);
+            padding: 10px 15px;
+            border-radius: 20px;
+            border: 1px solid rgba(76, 209, 55, 0.5);
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            background: #4cd137;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .classroom-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .classroom-card {
+            background: rgba(255,255,255,0.95);
+            padding: 25px;
+            border-radius: 15px;
+            color: #333;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            border-left: 5px solid;
+        }
+
+        .classroom-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+        }
+
+        .classroom-card.active {
+            border: 3px solid #e84118;
+            box-shadow: 0 0 20px rgba(232, 65, 24, 0.3);
+        }
+
+        .classroom-card.active::after {
+            content: '✓ ĐANG CHỌN';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #e84118;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .classroom-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .classroom-icon {
+            font-size: 2.5rem;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            color: white;
+        }
+
+        .classroom-info h3 {
+            font-size: 1.4rem;
+            margin-bottom: 5px;
+            color: #0f4c75;
+        }
+
+        .classroom-status {
+            font-size: 0.9rem;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .classroom-data {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .data-item {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .data-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+
+        .data-label {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .temp-value { color: #e84118; }
+        .humi-value { color: #0097e6; }
+        .air-value { color: #00b894; }
+        .light-value { color: #fdcb6e; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card { 
+            background: rgba(255,255,255,0.95); 
+            padding: 25px;
+            border-radius: 15px; 
+            color: #333;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+        }
+
+        .stat-card.active {
+            border: 3px solid #e84118;
+            box-shadow: 0 0 20px rgba(232, 65, 24, 0.3);
+        }
+
+        .stat-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: #555;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .stat-value {
+            font-size: 2.8rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .stat-trend {
+            font-size: 0.9rem;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .trend-up {
+            color: #e84118;
+        }
+
+        .trend-down {
+            color: #4cd137;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 1100px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .data-container {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            height: fit-content;
+        }
+
+        .data-container h2 {
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.4rem;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+
+        .sensor-list {
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .sensor-item {
+            background: rgba(255,255,255,0.9);
+            padding: 18px;
+            margin: 12px 0;
+            border-radius: 12px;
+            color: #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border-left: 4px solid #3282b8;
+            transition: transform 0.2s;
+        }
+
+        .sensor-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+        }
+
+        .sensor-info {
+            flex: 1;
+        }
+
+        .sensor-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .sensor-time {
+            font-size: 0.85rem;
+            color: #777;
+        }
+
+        .sensor-values {
+            display: flex;
+            gap: 20px;
+            text-align: right;
+        }
+
+        .temp-value, .humi-value, .air-value, .light-value {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .temp-value .value { color: #e84118; }
+        .humi-value .value { color: #0097e6; }
+        .air-value .value { color: #00b894; }
+        .light-value .value { color: #fdcb6e; }
+
+        .value {
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+
+        .label {
+            font-size: 0.8rem;
+            color: #777;
+            margin-top: 3px;
+        }
+
+        .chart-container {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            grid-column: 1 / -1;
+        }
+
+        .chart-container h2 {
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.4rem;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 350px;
+        }
+
+        .chart-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .chart-btn {
+            padding: 8px 16px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .chart-btn.active {
+            background: #3282b8;
+            color: white;
+        }
+
+        .last-update {
+            text-align: center;
+            margin-top: 25px;
+            color: rgba(255,255,255,0.9);
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 10px;
+            backdrop-filter: blur(5px);
+            font-size: 1rem;
+        }
+
+        .loading { 
+            text-align: center; 
+            padding: 40px 20px; 
+            color: #666;
+            font-style: italic;
+        }
+
+        .error-message {
+            background: rgba(232, 65, 24, 0.1);
+            color: #e84118;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 10px 0;
+            border: 1px solid rgba(232, 65, 24, 0.3);
+        }
+
+        .user-info {
+            background: rgba(255,255,255,0.2);
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .logout-btn {
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Scrollbar styling */
+        .sensor-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sensor-list::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .sensor-list::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 10px;
+        }
+
+        .sensor-list::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Form -->
+    <div class="login-container" id="loginForm">
+        <div class="login-header">
+            <h2>🏫 GIÁM SÁT PHÒNG HỌC</h2>
+            <p>Hệ thống IoT - Trường Đại Học</p>
+        </div>
+        
+        <form id="loginFormElement">
+            <div class="form-group">
+                <label for="username">Tên đăng nhập</label>
+                <input type="text" id="username" placeholder="Nhập username của bạn" required>
+                <div class="input-icon">👤</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Mật khẩu</label>
+                <input type="password" id="password" placeholder="Nhập mật khẩu của bạn" required>
+                <div class="input-icon">🔒</div>
+            </div>
+            
+            <button type="submit" class="login-btn">ĐĂNG NHẬP HỆ THỐNG</button>
+        </form>
+
+        <div class="demo-accounts">
+            <h4>📋 TÀI KHOẢN DEMO</h4>
+            <div class="demo-account">
+                <span class="account-role">Giáo viên:</span>
+                <span class="account-info">teacher / teacher123</span>
+            </div>
+            <div class="demo-account">
+                <span class="account-role">Quản lý:</span>
+                <span class="account-info">manager / manager123</span>
+            </div>
+            <div class="demo-account">
+                <span class="account-role">Sinh viên:</span>
+                <span class="account-info">student / student123</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="dashboard" id="dashboard">
+        <div class="container">
+            <div class="header">
+                <div class="school-info">
+                    <h1>🏫 Hệ Thống Giám Sát Phòng Học</h1>
+                    <div class="school-name">
+                        <i class="fas fa-university"></i>
+                        Trường Đại Học Kỹ Thuật Công Nghiệp Thái Nguyên - Phòng A10, A9, A16
+                    </div>
+                </div>
+                <div>
+                    <div class="user-info" id="userInfo">
+                        Xin chào: <span id="currentUser">--</span> | 
+                        Vai trò: <span id="userRole">--</span>
+                    </div>
+                    <button class="logout-btn" onclick="logout()">🚪 Đăng xuất</button>
+                </div>
+            </div>
+
+            <!-- Grid các phòng học -->
+            <div class="classroom-grid">
+                <div class="classroom-card active" id="roomA10" onclick="selectClassroom('A10')" style="border-left-color: #e84118;">
+                    <div class="classroom-header">
+                        <div class="classroom-icon" style="background: #e84118;">
+                            A10
+                        </div>
+                        <div class="classroom-info">
+                            <h3>Phòng A10 - Lý Thuyết</h3>
+                            <div class="classroom-status">
+                                <div class="status-dot"></div>
+                                Đang hoạt động • 45 sinh viên
+                            </div>
+                        </div>
+                    </div>
+                    <div class="classroom-data">
+                        <div class="data-item">
+                            <div class="data-value temp-value">26.5°C</div>
+                            <div class="data-label">Nhiệt độ</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-value humi-value">58%</div>
+                            <div class="data-label">Độ ẩm</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-value air-value">45 AQI</div>
+                            <div class="data-label">Chất lượng KK</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-value light-value">750 lux</div>
+                            <div class="data-label">Ánh sáng</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="classroom-card" id="roomA9" onclick="selectClassroom('A9')" style="border-left-color: #0097e6;">
+                    <div class="classroom-header">
+                        <div class="classroom-icon" style="background: #0097e6;">
+                            A9
+                        </div>
+                        <div class="classroom-info">
+                            <h3>Phòng A9 - Lý Thuyết</h3>
+                            <div class="classroom-status">
+                                <div class="status-dot"></div>
+                                Đang hoạt động • 30 sinh viên
+                            </div>
+                        </div>
+                    </div>
+                    <div class="classroom-data">
+                        <div class="data-item">
+                            <div class="data-value temp-value">24.2°C</div>
+                            <div class="data-label">Nhiệt độ</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-value humi-value">62%</div>
+                            <div class="data-label">Độ ẩm</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-value air-value">38 AQI</div>
+                            <div class="data-label">Chất lượng KK</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-value light-value">680 lux</div>
+                            <div class="data-label">Ánh sáng</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="classroom-card" id="roomA16" onclick="selectClassroom('A16')" style="border-left-color: #00b894;">
+                    <div class="classroom-header">
+                        <div class="classroom-icon" style="background: #00b894;">
+                            A16
+                        </div>
+                        <div class="classroom-info">
+                            <h3>Phòng A16 - lý thuyết + thực hành </h3>
+                            <div class="classroom-status">
+                                <div class="status-dot"></div>
+                                Đang trống • 0 sinh viên
+                            </div>
+                        </div>
+                    </div>
+                    <div class="classroom-data">
+                        <div class="data-item">
+                            <div class="data-value temp-value">25.8°C</div>
+                            <div class="data-label">Nhiệt độ</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-value humi-value">55%</div>
+                            <div class="data-label">Độ ẩm</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-value air-value">42 AQI</div>
+                            <div class="data-label">Chất lượng KK</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-value light-value">320 lux</div>
+                            <div class="data-label">Ánh sáng</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="data-container">
+                    <h2>📋 Thiết Bị Trong Phòng <span id="currentRoom">A10</span></h2>
+                    <div id="sensorList" class="sensor-list">
+                        <div class="loading">
+                            <i>Đang tải dữ liệu cảm biến...</i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="data-container">
+                    <h2>📈 Phân Tích Môi Trường</h2>
+                    <div class="chart-wrapper">
+                        <canvas id="sensorChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h2>📊 Biểu Đồ Xu Hướng - Phòng <span id="trendRoom">A10</span></h2>
+                <div class="chart-controls">
+                    <button class="chart-btn active" onclick="changeTimeRange('1h')">1 Giờ</button>
+                    <button class="chart-btn" onclick="changeTimeRange('6h')">6 Giờ</button>
+                    <button class="chart-btn" onclick="changeTimeRange('24h')">24 Giờ</button>
+                    <button class="chart-btn" onclick="changeTimeRange('7d')">7 Ngày</button>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+
+            <div class="last-update">
+                <i>Cập nhật lần cuối: <span id="lastUpdate">--</span></i>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API endpoint
+        const API_BASE = 'http://TaPhamDinhHoa.com:1880';
+        let sensorChart, trendChart;
+        let currentChartType = 'temperature';
+        let currentTimeRange = '1h';
+        let currentUser = null;
+        let currentClassroom = 'A10';
+
+        // Demo accounts
+        const demoAccounts = {
+            'teacher': { password: 'teacher123', role: 'Giáo viên' },
+            'manager': { password: 'manager123', role: 'Quản lý' },
+            'student': { password: 'student123', role: 'Sinh viên' }
+        };
+
+        // Dữ liệu mẫu cho các phòng học
+        const classroomData = {
+            'A10': {
+                name: 'Phòng A10 - Lý Thuyết',
+                students: 45,
+                status: 'Đang hoạt động',
+                sensors: [
+                    { name: 'Cảm biến nhiệt độ A10-1', type: 'temperature', value: '26.5', unit: '°C' },
+                    { name: 'Cảm biến độ ẩm A10-1', type: 'humidity', value: '58', unit: '%' },
+                    { name: 'Cảm biến chất lượng không khí', type: 'air', value: '45', unit: 'AQI' },
+                    { name: 'Cảm biến ánh sáng A10-1', type: 'light', value: '750', unit: 'lux' },
+                    { name: 'Cảm biến nhiệt độ A10-2', type: 'temperature', value: '26.3', unit: '°C' }
+                ]
+            },
+            'A9': {
+                name: 'Phòng A9 - Thực Hành',
+                students: 30,
+                status: 'Đang hoạt động',
+                sensors: [
+                    { name: 'Cảm biến nhiệt độ A9-1', type: 'temperature', value: '24.2', unit: '°C' },
+                    { name: 'Cảm biến độ ẩm A9-1', type: 'humidity', value: '62', unit: '%' },
+                    { name: 'Cảm biến chất lượng không khí', type: 'air', value: '38', unit: 'AQI' },
+                    { name: 'Cảm biến ánh sáng A9-1', type: 'light', value: '680', unit: 'lux' }
+                ]
+            },
+            'A16': {
+                name: 'Phòng A16 - Hội Thảo',
+                students: 0,
+                status: 'Đang trống',
+                sensors: [
+                    { name: 'Cảm biến nhiệt độ A16-1', type: 'temperature', value: '25.8', unit: '°C' },
+                    { name: 'Cảm biến độ ẩm A16-1', type: 'humidity', value: '55', unit: '%' },
+                    { name: 'Cảm biến chất lượng không khí', type: 'air', value: '42', unit: 'AQI' },
+                    { name: 'Cảm biến ánh sáng A16-1', type: 'light', value: '320', unit: 'lux' }
+                ]
+            }
+        };
+
+        // Login function
+        document.getElementById('loginFormElement').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (demoAccounts[username] && demoAccounts[username].password === password) {
+                currentUser = {
+                    username: username,
+                    role: demoAccounts[username].role
+                };
+            } else if (username && password) {
+                currentUser = {
+                    username: username,
+                    role: 'Người dùng'
+                };
+            } else {
+                alert('Vui lòng nhập username và password!');
+                return;
+            }
+            
+            loginSuccess();
+        });
+
+        function loginSuccess() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            
+            document.getElementById('currentUser').textContent = currentUser.username;
+            document.getElementById('userRole').textContent = currentUser.role;
+            
+            initCharts();
+            loadClassroomData(currentClassroom);
+            setInterval(() => loadClassroomData(currentClassroom), 5000);
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('loginFormElement').reset();
+        }
+
+        // Chọn phòng học
+        function selectClassroom(room) {
+            currentClassroom = room;
+            
+            // Update active classroom card
+            document.querySelectorAll('.classroom-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            document.getElementById(`room${room}`).classList.add('active');
+            
+            // Update room name in titles
+            document.getElementById('currentRoom').textContent = room;
+            document.getElementById('trendRoom').textContent = room;
+            
+            // Load data for selected classroom
+            loadClassroomData(room);
+        }
+
+        // Load data for classroom
+        function loadClassroomData(room) {
+            const roomData = classroomData[room];
+            
+            if (!roomData) return;
+            
+            // Display sensor data
+            displaySensorData(roomData.sensors);
+            
+            // Update statistics
+            updateStatistics(roomData.sensors);
+            
+            // Update chart
+            updateChart(roomData.sensors);
+            
+            document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString('vi-VN');
+        }
+
+        // Dashboard functions
+        function initCharts() {
+            const ctx = document.getElementById('sensorChart').getContext('2d');
+            sensorChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: 'Nhiệt độ (°C)',
+                            data: [],
+                            borderColor: '#e84118',
+                            backgroundColor: 'rgba(232, 65, 24, 0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'Độ ẩm (%)',
+                            data: [],
+                            borderColor: '#0097e6',
+                            backgroundColor: 'rgba(0, 151, 230, 0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            borderWidth: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { 
+                            position: 'top'
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)'
+                            }
+                        },
+                        y: {
+                            beginAtZero: false,
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Trend chart
+            const trendCtx = document.getElementById('trendChart').getContext('2d');
+            trendChart = new Chart(trendCtx, {
+                type: 'line',
+                data: {
+                    labels: ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00'],
+                    datasets: [
+                        {
+                            label: 'Nhiệt độ TB (°C)',
+                            data: [24.5, 25.2, 26.8, 27.5, 28.1, 27.3, 26.2],
+                            borderColor: '#e84118',
+                            backgroundColor: 'rgba(232, 65, 24, 0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            borderWidth: 3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { 
+                            position: 'top'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Xu Hướng Nhiệt Độ Trung Bình - Phòng A10'
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)'
+                            }
+                        },
+                        y: {
+                            beginAtZero: false,
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function displaySensorData(sensors) {
+            const container = document.getElementById('sensorList');
+            
+            if (!sensors || sensors.length === 0) {
+                container.innerHTML = '<div class="loading">Không có dữ liệu cảm biến</div>';
+                return;
+            }
+
+            let html = '';
+            sensors.forEach(sensor => {
+                const time = new Date().toLocaleTimeString('vi-VN');
+                let valueClass = '';
+                
+                switch(sensor.type) {
+                    case 'temperature':
+                        valueClass = 'temp-value';
+                        break;
+                    case 'humidity':
+                        valueClass = 'humi-value';
+                        break;
+                    case 'air':
+                        valueClass = 'air-value';
+                        break;
+                    case 'light':
+                        valueClass = 'light-value';
+                        break;
+                }
+                
+                html += `
+                    <div class="sensor-item">
+                        <div class="sensor-info">
+                            <div class="sensor-name">${sensor.name}</div>
+                            <div class="sensor-time">${time}</div>
+                        </div>
+                        <div class="sensor-values">
+                            <div class="${valueClass}">
+                                <div class="value">${sensor.value}${sensor.unit}</div>
+                                <div class="label">${getSensorTypeName(sensor.type)}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function getSensorTypeName(type) {
+            const names = {
+                'temperature': 'Nhiệt độ',
+                'humidity': 'Độ ẩm',
+                'air': 'Chất lượng KK',
+                'light': 'Ánh sáng'
+            };
+            return names[type] || type;
+        }
+
+        function updateStatistics(sensors) {
+            if (!sensors || sensors.length === 0) return;
+            
+            const tempSensors = sensors.filter(s => s.type === 'temperature');
+            const humiSensors = sensors.filter(s => s.type === 'humidity');
+            const airSensors = sensors.filter(s => s.type === 'air');
+            const lightSensors = sensors.filter(s => s.type === 'light');
+            
+            const avgTemp = tempSensors.length > 0 ? 
+                (tempSensors.reduce((sum, sensor) => sum + parseFloat(sensor.value), 0) / tempSensors.length).toFixed(1) : '--';
+            
+            const avgHumi = humiSensors.length > 0 ? 
+                (humiSensors.reduce((sum, sensor) => sum + parseFloat(sensor.value), 0) / humiSensors.length).toFixed(0) : '--';
+            
+            document.getElementById('avgTemp').textContent = avgTemp + '°C';
+            document.getElementById('avgHumi').textContent = avgHumi + '%';
+        }
+
+        function updateChart(sensors) {
+            // Generate some sample time series data based on current sensor values
+            const baseTemp = parseFloat(sensors.find(s => s.type === 'temperature')?.value || 25);
+            const baseHumi = parseFloat(sensors.find(s => s.type === 'humidity')?.value || 60);
+            
+            const labels = [];
+            const temps = [];
+            const humids = [];
+            
+            for (let i = 6; i >= 0; i--) {
+                const time = new Date(Date.now() - i * 10 * 60 * 1000);
+                labels.push(time.toLocaleTimeString('vi-VN', {hour: '2-digit', minute: '2-digit'}));
+                
+                // Generate slightly varying data around the base values
+                temps.push((baseTemp + (Math.random() - 0.5) * 2).toFixed(1));
+                humids.push((baseHumi + (Math.random() - 0.5) * 5).toFixed(0));
+            }
+            
+            sensorChart.data.labels = labels;
+            sensorChart.data.datasets[0].data = temps;
+            sensorChart.data.datasets[1].data = humids;
+            sensorChart.update();
+        }
+
+        // Change time range for trend chart
+        function changeTimeRange(range) {
+            currentTimeRange = range;
+            
+            document.querySelectorAll('.chart-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+</html>
